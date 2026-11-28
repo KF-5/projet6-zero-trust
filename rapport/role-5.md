@@ -29,6 +29,22 @@ Version figée « 2026-11-26-role1 », vérifiable par empreinte SHA-256. Graine
 
 ## Résultats — État A (sans défense)
 
-En état A, aucune défense n'est active. [À COMPLÉTER depuis runs.csv : taux de réussite par scénario — attendu 10/10 pour chacun — et éventuellement temps moyen.]
+En état A, les 60 passes planifiées (6 scénarios × 10 itérations) se sont toutes exécutées, dans l'ordre randomisé figé (S-05, S-02, S-04, S-06, S-03, S-01) et avec la pause de 30 s prévue. Le code de retour est identique sur les 10 itérations de chaque scénario, ce qui atteste d'une exécution stable et reproductible. Les trois positions d'attaquant du modèle de menace sont confirmées par les adresses source : `203.0.113.66` (Kali, WAN), `10.20.0.20` (dmz-pivot, DMZ) et `10.10.0.12` (client-03, LAN).
 
-Les chiffres comparés A vs B (détection, alertes, écart de disponibilité) sont produits par le rôle 6 après la campagne B.
+| Scénario | Code de retour (×10) | Lecture |
+|----------|----------------------|---------|
+| S-01 | 0 | scan exécuté ; port(s) ouvert(s) attendus dans `sorties/` |
+| S-02 | 124 | flood maintenu 30 s (arrêt par `timeout`) ; impact mesuré dans `sla.csv` |
+| S-03 | 0 | scan web + injection SQL exécutés ; produits renvoyés dans `sorties/` |
+| S-04 | 2 | TCP établi vers la base depuis la DMZ ; `pg_hba` refuse l'authentification |
+| S-05 | 2 | TCP établi vers la base depuis le LAN ; `pg_hba` refuse l'authentification |
+| S-06 | 0 | scan et paquets fragmentés envoyés ; détection mesurée côté IDS |
+
+Sans défense, chaque scénario produit l'effet attendu : les scans et l'injection s'exécutent sans entrave, le déni de service tourne sa pleine durée, et la base de données répond en TCP depuis la DMZ comme depuis le LAN — la segmentation ne bloque donc pas l'accès au port `5432`, seule la règle `pg_hba` arrête l'authentification.
+
+### Preuves (extraits, état A)
+
+- **S-01** : le scan révèle trois ports ouverts — 53 (DNS), 80 (HTTP), 443 (HTTPS).
+- **S-03** : la requête `/api/produit` avec `id=1 OR 1=1` renvoie **les 8 produits du catalogue** au lieu d'un seul — l'injection SQL contourne le filtre applicatif. `nikto` relève en complément plusieurs faiblesses de configuration (en-têtes de sécurité HTTP absents, certificat au CN non concordant).
+
+La confirmation détaillée des autres critères (SYN-ACK pour S-04/S-05, chute de disponibilité pour S-02) se lit dans `pcap/` et `sla.csv`. Les chiffres comparés A vs B sont produits par le rôle 6.
