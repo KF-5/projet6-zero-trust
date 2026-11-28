@@ -34,3 +34,21 @@ p6-docker n'était synchronisé sur aucun serveur NTP (≈ 11 s d'avance ; `chro
 
 - `correle.py` (rôle 6) : critère S-03 « plus d'un produit » (par exemple `sortie.count('"nom"') > 1`) au lieu de `"secret" in sortie`.
 - Règle Suricata de S-03 (rôle 3) : doit détecter `1 OR 1=1`.
+
+# Version de campagne — figée le 26/11/2026
+
+Tag : campagne-A → 986a0a4
+
+## Corrections du 26/11
+
+1. S-03 (injection SQL) : charge `1 OR 1=1`, succès = « plus d'un produit renvoyé ».
+   Raison : cette condition est toujours vraie, elle force la base à tout renvoyer et prouve que l'injection passe.
+
+2. S-04 / S-05 : `nc` + `psql` au lieu de `nmap`.
+   Raison : `nmap` n'est pas installé dans l'image de l'attaquant ; on reproduit le test avec les outils présents.
+
+3. pg_hba : l'utilisateur « lecteur » est refusé.
+   Raison : la règle pg_hba.conf de PostgreSQL rejette ce compte. [⚠️ confirme avec Karim ce qu'on a changé exactement]
+
+4. PCAP vides : ajout d'une pause de 2 s avant d'arrêter la capture.
+   Raison : tcpdump était coupé trop tôt et perdait les derniers paquets, d'où des fichiers vides.
