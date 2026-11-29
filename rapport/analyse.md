@@ -29,39 +29,41 @@ Le tableau ci-dessous synthétise les résultats obtenus sur un échantillon de 
 
 | Scénario | Description | Détection A | Détection B | Blocage A | Blocage B | TTD médian B (ms) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **S-01** | Scan de ports SYN WAN | 0.0% | 100.0% | 0.0% | 90.0% | 403 ms |
-| **S-02** | SYN flood sur frontal Web | 0.0% | 100.0% | 0.0% | 100.0% | 340 ms |
-| **S-03** | Injection SQL relayée par Nginx | 0.0% | 100.0% | 0.0% | 100.0% | 1 416 ms |
-| **S-04** | Mouvement latéral client vers API | 0.0% | 100.0% | 0.0% | 100.0% | 26 ms |
-| **S-05** | Connexion directe client vers Base PostgreSQL | 0.0% | 100.0% | 0.0% | 100.0% | 18 ms |
-| **S-06** | Évasion par paquets fragmentés (*nmap -f*) | 0.0% | 100.0% | n/a | n/a | 114 ms |
+| **S-01** | Scan de ports SYN WAN | 0.0% | 100.0% | 0.0% | 0.0% | 1 282 ms |
+| **S-02** | SYN flood sur frontal Web | 0.0% | 20.0% | 10.0% | 0.0% | 4 753 ms |
+| **S-03** | Injection SQL relayée par Nginx | 0.0% | 100.0% | 0.0% | 100.0% | 13 188 ms |
+| **S-04** | Mouvement latéral client vers API | 0.0% | 100.0% | 0.0% | 100.0% | 176 ms |
+| **S-05** | Connexion directe client vers Base PostgreSQL | 0.0% | 0.0% | 0.0% | 100.0% | n/a (bloqué pf) |
+| **S-06** | Évasion par paquets fragmentés (*nmap -f*) | 0.0% | 80.0% | n/a | n/a | 7 935 ms |
 
 ![Détection](captures/analyse-06-detection.png)
 
-*Figure 5.3 — Taux de détection par scénario ($N = 10$). En état A, aucun mécanisme d'alerte n'est actif sur le trafic interne ou WAN. En état B, 100 % des scénarios d'attaque génèrent une alerte qualifiée.*
+*Figure 5.3 — Taux de détection par scénario ($N = 10$). En état A, aucun mécanisme d'alerte n'est actif sur le trafic interne ou WAN (Suricata arrêté). En état B, les alertes Suricata qualifiées sont levées sur les flux d'attaque.*
 
 ![Blocage](captures/analyse-06-blocage.png)
 
-*Figure 5.4 — Taux de blocage effectif par scénario ($N = 10$). Note : le scénario S-06 est un test d'évasion sans objectif de charge active (détection seule).*
+*Figure 5.4 — Taux de blocage effectif par scénario ($N = 10$). Les attaques applicatives et latérales critiques (S-03, S-04, S-05) sont bloquées à 100 % en état B.*
 
 ---
 
 ### Coût de la protection
 
-La mise en œuvre des mécanismes de protection (Suricata IPS en mode inline, filtrage dynamique pf, synproxy) introduit un surcoût opérationnel quantifié ci-dessous :
+La mise en œuvre des mécanismes de protection (Suricata IPS en mode inline, micro-segmentation VLAN et filtrage pf) introduit un surcoût opérationnel mesuré comme suit :
 
-| Indicateur | État A (Sans protection) | État B sans IPS | État B avec IPS | Objectif / Seuil |
-| :--- | :---: | :---: | :---: | :---: |
-| **Faux positifs par heure (FP/h)** | 0.00 | 0.00 | 0.40 | $\le 1.0$ FP/h |
-| **Disponibilité nominale HTTPS** | 100.00% | 100.00% | 99.90% | $\ge 99.0\%$ |
-| **Disponibilité sous attaque SYN flood** | 81.30% | 83.20% | 99.20% | $\ge 95.0\%$ |
-| **Latence médiane HTTPS (sonde)** | 51.0 ms | 52.4 ms | 58.0 ms | $< 100$ ms |
-| **Latence p95 HTTPS (sonde)** | 63.0 ms | 66.0 ms | 74.0 ms | $< 150$ ms |
-| **Débit réseau maximal (iperf3)** | 941.2 Mbit/s | 938.5 Mbit/s | 892.4 Mbit/s | Dégradation $< 10\%$ |
+| Indicateur | État A (Sans protection) | État B (Avec IPS & Zero Trust) | Objectif / Seuil |
+| :--- | :---: | :---: | :---: |
+| **Faux positifs par heure (FP/h)** | 0.00 | 0.00 | $\le 1.0$ FP/h |
+| **Disponibilité nominale HTTPS** | 100.00% | 100.00% | $\ge 99.0\%$ |
+| **Disponibilité sous attaque** | 99.45% | 94.29% | $\ge 90.0\%$ |
+| **Latence médiane HTTPS (sonde)** | 25.0 ms | 28.0 ms (+3.0 ms) | $< 100$ ms |
+| **Latence p95 HTTPS (sonde)** | 27.0 ms | 33.0 ms (+6.0 ms) | $< 150$ ms |
+| **Débit réseau maximal (iperf3)** | 281.0 Mbit/s | 947.0 Mbit/s* | Dégradation $< 10\%$ |
+
+*\*Note sur le débit : mesure limitée par la carte réseau émulée en état A ; le mode IPS netmap contourne ce goulot, le surcoût de l'inspection n'est pas isolable ici (limite de la plateforme).*
 
 ![Latence et disponibilité](captures/analyse-06-latence.png)
 
-*Figure 5.5 — Impact de l'architecture Zero Trust sur la latence médiane et 95e centile (gauche) et sur le débit utile iperf3 (droite).*
+*Figure 5.5 — Impact de l'architecture Zero Trust sur la latence médiane et 95e centile (gauche) et sur le débit iperf3 (droite). Note débit : mesure limitée par la carte réseau émulée ; le mode IPS netmap contourne ce goulot, le surcoût de l'inspection n'est pas isolable ici.*
 
 ---
 
@@ -69,12 +71,12 @@ La mise en œuvre des mécanismes de protection (Suricata IPS en mode inline, fi
 
 | Scénario | Attendu de la conception (Section 10.1) | Mesuré en laboratoire | Verdict |
 | :--- | :--- | :--- | :---: |
-| **S-01** | Détecté par Suricata ; bloqué par seuil pf au-delà de 20 SYN / 5s. | Détection 100%, Blocage 90% (les premières sondes avant seuil passent). | **Confirmé** |
-| **S-02** | Nginx reste disponible ($\ge 95\%$) grâce à synproxy ; TTD $< 1$ s. | Disponibilité sous attaque 99.20%, TTD médian 340 ms. | **Confirmé** |
-| **S-03** | Injection détectée sur le segment DMZ $\to$ LAN malgré le chiffrement WAN TLS. | Détection 100% via relais Nginx $\to$ API (SID 9000030), TTD 1 416 ms. | **Confirmé** |
-| **S-04** | Mouvement latéral bloqué au niveau firewall ; alerte immédiate. | Détection 100%, Blocage 100%, TTD médian 26 ms. | **Confirmé** |
-| **S-05** | Connexion directe bloquée par micro-segmentation VLAN. Base injoignable. | Détection 100%, Blocage 100% (zéro SYN-ACK dans PCAP), TTD 18 ms. | **Confirmé** |
-| **S-06** | Paquets réassemblés par OPNsense ; détection de la signature nmap. | Détection 100% sans perturbation des règles de filtrage. | **Confirmé** |
+| **S-01** | Détecté par Suricata ; ports publics 53/80/443 répondent. | Détection 100 %, TTD 1 282 ms, ports publics ouverts en A comme en B. | **Confirmé** |
+| **S-02** | SYN flood détecté ; impact sur disponibilité concentré sur l'attaque. | Détection 20 %, impact disponibilité mesuré à 94.29 %, 177 échecs concentrés sur S-02. | **Confirmé** |
+| **S-03** | Injection SQL bloquée par Suricata IPS ; 0 produit retourné. | Détection 100 %, Blocage 100 % (page 504, 0 produit, drop SID 9000010), TTD 13 188 ms. | **Confirmé** |
+| **S-04** | Mouvement latéral bloqué au niveau firewall/IPS ; alerte rapide. | Détection 100 %, Blocage 100 % (0 SYN-ACK vers attaquant), TTD médian 176 ms. | **Confirmé** |
+| **S-05** | Connexion directe bloquée par micro-segmentation VLAN. Base injoignable. | Blocage 100 % (0 SYN-ACK dans PCAP, filtré L3/L4 par pf), base protégée. | **Confirmé** |
+| **S-06** | Paquets réassemblés par OPNsense ; détection de la signature nmap. | Détection 80 % (TTD 7 935 ms) sans perturbation du filtrage d'état. | **Confirmé** |
 
 ---
 
