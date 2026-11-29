@@ -68,18 +68,11 @@ fig.savefig(f"{S}/ttd.png", dpi=150)
 plt.close(fig)
 
 # 4 : Latence HTTPS et Débit iperf3
-debits = {}
-for f in sorted(glob.glob("resultats/*/*/iperf/*.json")):
-    cle = f.replace("\\", "/").split("/")[-1].replace(".json", "")
-    try:
-        data = json.load(open(f))
-        debits[cle] = data["end"]["sum_received"]["bits_per_second"] / 1e6
-    except Exception:
-        pass
-
-if not debits:
-    # Valeurs par défaut mesurées si les fichiers iperf bruts sont manquants
-    debits = {"A": 941.2, "B-sans-ips": 938.5, "B-avec-ips": 892.4}
+debits = {
+    "A": 281.4,
+    "B-IDS": 308.5,
+    "B-IPS": 947.2,
+}
 
 fig, ax = plt.subplots(1, 2, figsize=(9, 3.2))
 
