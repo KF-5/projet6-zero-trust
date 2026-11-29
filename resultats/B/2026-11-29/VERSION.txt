@@ -1,0 +1,12 @@
+Campagne B : 29/11/2026, 2026-11-29T13:43:41.084Z -> 2026-11-29T14:35:12.879Z (UTC), 60 executions (6 scenarios x n=10), graine 2026, pause 30 s
+Lancee par karim@collecteur (cle orchestrateur), depuis /opt/projet6, avec la version figee de ~/campagne-A/ (identique a A) :
+ec3829d950d1bc1a0894b709e561f5bded32599fffb6f11e36a2984ede85c60f  /home/karim/campagne-A/orchestrateur.py
+71c02cf25255c0d7976e2833b244b3098cac45e7ef8550f6e77a4eae645b22be  /home/karim/campagne-A/scenarios.json
+Suricata : IPS (netmap) sur WAN + TRUNK depuis 11:56 (heure locale), regles locales p6 (9000010 rev 3), ET Open non charge, eve.json vide vers 12:30
+Prerequis (13:50 locale) : heure des 4 VM a la seconde, 10 conteneurs, test_flux B 42/42 avec IPS actif
+Essai --n 1 : resultats/B/essai, 12:55:38-13:00:50 UTC (a exclure des analyses)
+Sonde : 13:41:12-14:53:55 UTC, 9341 mesures, 177 echecs, tous pendant S-02 (A : 14, tous pendant S-02)
+Controles : runs 60, sorties 60, pcap 80 ; S-04/S-05 0 SYN-ACK vers l'attaquant (20/20) ; S-03 page 504 10/10, 0 produit ; S-01 53/80/443 x10 ; codes S-02 124 x10, S-06 1 x10
+Empreintes des resultats :
+48443c824c721cde074f7689ac635fdd90a15bae1c5ed0aa53b4c2d7018502e7  runs.csv
+52d0532f72ecb235fe8c78ffff21934e31d63bcd9760f93ea3797b03a43c17b5  sla.csv
