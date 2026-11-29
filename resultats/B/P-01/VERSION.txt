@@ -1,0 +1,6 @@
+P-01 x5 (etat B) : 29/11/2026, 2026-11-29T18:52:16.123Z -> 2026-11-29T18:59:40.096Z (UTC), version figee ~/campagne-A (ec3829d9... / 71c02cf2...)
+Protocole : flood hping3 60 s ; configctl ids stop a +10 s, start a +40 s ; sonde 60 s avant et apres ; Suricata running a la fin (pid 20841)
+Disponibilite : avant 100 % ; flood+IPS 52,9 % ; IPS arrete 65,7 % ; redemarrage 41,9 % ; apres 100 % ; dernier echec 57,3-59,0 s (reprise des la fin du flood)
+Empreintes :
+50cc58d29b33928640833b841b1257919f9188fb7232f12fb258dc6b690f3fec  runs.csv
+b70858800d00e544c4c55e8fe2dde08c4e5e290719ac53f068f33c02d85e8451  sla.csv

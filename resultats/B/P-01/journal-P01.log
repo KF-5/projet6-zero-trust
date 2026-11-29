@@ -1,0 +1,11 @@
+Sun Nov 29 07:51:14 PM CET 2026
+sonde démarrée
+B-P01-01 · Panne de l'IPS pendant un SYN flood
+B-P01-02 · Panne de l'IPS pendant un SYN flood
+B-P01-03 · Panne de l'IPS pendant un SYN flood
+B-P01-04 · Panne de l'IPS pendant un SYN flood
+B-P01-05 · Panne de l'IPS pendant un SYN flood
+Terminé : resultats/B/P-01/runs.csv
+1108 mesures dans /srv/sla/P-01/sla.csv
+suricata is running as pid 20841.
+Sun Nov 29 08:01:15 PM CET 2026

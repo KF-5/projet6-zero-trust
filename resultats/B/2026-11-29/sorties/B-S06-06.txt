@@ -1,0 +1,10 @@
+# Nmap 7.991 scan initiated Sun Nov 29 15:14:07 2026 as: /usr/lib/nmap/nmap -f -sS -Pn -p 443 -oG - 203.0.113.1
+Host: 203.0.113.1 ()	Status: Up
+Host: 203.0.113.1 ()	Ports: 443/filtered/tcp//https///
+# Nmap done at Sun Nov 29 15:14:07 2026 -- 1 IP address (1 host up) scanned in 0.29 seconds
+HPING 203.0.113.1 (eth0 203.0.113.1): S set, 40 headers + 0 data bytes
+Unable to determine any DNS servers. . Falling back to --system-dns. Specify valid servers with --dns-servers
+
+--- 203.0.113.1 hping statistic ---
+20 packets transmitted, 0 packets received, 100% packet loss
+round-trip min/avg/max = 0.0/0.0/0.0 ms
