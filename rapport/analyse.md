@@ -59,11 +59,11 @@ La mise en œuvre des mécanismes de protection (Suricata IPS en mode inline, mi
 | **Latence p95 HTTPS (sonde)** | 27.0 ms | 33.0 ms (+6.0 ms) | $< 150$ ms |
 | **Débit réseau maximal (iperf3)** | 281.0 Mbit/s | 947.0 Mbit/s* | Dégradation $< 10\%$ |
 
-*\*Note sur le débit : la variation observée entre A et B provient d'un comportement d'accélération lié au pilote netmap en cours de caractérisation par le rôle 3, documenté comme limite de la plateforme.*
+*\*Note sur le débit : mesure limitée par la carte réseau émulée en état A ; le mode IPS netmap contourne ce goulot, le surcoût de l'inspection n'est pas isolable ici (limite de la plateforme).*
 
 ![Latence et disponibilité](captures/analyse-06-latence.png)
 
-*Figure 5.5 — Impact de l'architecture Zero Trust sur la latence médiane et 95e centile (gauche) et sur le débit iperf3 (droite).*
+*Figure 5.5 — Impact de l'architecture Zero Trust sur la latence médiane et 95e centile (gauche) et sur le débit iperf3 (droite). Note débit : mesure limitée par la carte réseau émulée ; le mode IPS netmap contourne ce goulot, le surcoût de l'inspection n'est pas isolable ici.*
 
 ---
 

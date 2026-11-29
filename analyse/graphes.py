@@ -93,7 +93,7 @@ ax[0].legend(frameon=False)
 
 # Débit
 ax[1].bar(list(debits.keys()), list(debits.values()), color="#0c6a66")
-ax[1].set_title("Débit iperf3 (Mbit/s)")
+ax[1].set_title("Débit iperf3 (Mbit/s)\n(goulot carte émulée en A / netmap en B)", fontsize=9)
 ax[1].set_ylabel("Mbit/s")
 
 fig.tight_layout()
